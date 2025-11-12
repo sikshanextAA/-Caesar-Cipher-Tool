@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caesar Cipher Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef2f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .io-box {
+            width: 100%;
+            min-height: 120px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1em;
+            margin-bottom: 15px;
+            box-sizing: border-box; /* Important for padding */
+            resize: vertical;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap; /* For smaller screens */
+        }
+        .shift-control {
+            display: flex;
+            align-items: center;
+        }
+        .shift-control label {
+            margin-right: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+        #shift-key {
+            width: 60px;
+            padding: 8px;
+            font-size: 1em;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1em;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #encrypt-btn { background-color: #28a745; }
+        #encrypt-btn:hover { background-color: #218838; }
+        #decrypt-btn { background-color: #dc3545; }
+        #decrypt-btn:hover { background-color: #c82333; }
+        label[for="output"] {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Caesar Cipher Tool</h1>
+        
+        <label for="input">Enter Text:</label>
+        <textarea id="input" class="io-box" placeholder="Type or paste your message here..."></textarea>
+        
+        <div class="controls">
+            <div class="shift-control">
+                <label for="shift-key">Shift Key:</label>
+                <input type="number" id="shift-key" value="3" min="1" max="25">
+            </div>
+            <div class="buttons">
+                <button id="encrypt-btn">Encrypt</button>
+                <button id="decrypt-btn">Decrypt</button>
+            </div>
+        </div>
+        
+        <label for="output">Result:</label>
+        <textarea id="output" class="io-box" readonly placeholder="Result will appear here..."></textarea>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputText = document.getElementById('input');
+            const shiftKey = document.getElementById('shift-key');
+            const encryptBtn = document.getElementById('encrypt-btn');
+            const decryptBtn = document.getElementById('decrypt-btn');
+            const outputText = document.getElementById('output');
+
+            function caesarCipher(text, shift) {
+                let result = '';
+                for (let i = 0; i < text.length; i++) {
+                    let char = text[i];
+                    // Check if the character is a letter
+                    if (char.match(/[a-z]/i)) {
+                        let code = text.charCodeAt(i);
+                        // Uppercase letters
+                        if (code >= 65 && code <= 90) {
+                            char = String.fromCharCode(((code - 65 + shift) % 26) + 65);
+                        }
+                        // Lowercase letters
+                        else if (code >= 97 && code <= 122) {
+                             // Handle negative shift for decryption correctly
+                            let shiftedCode = (code - 97 + shift);
+                            char = String.fromCharCode((shiftedCode < 0 ? shiftedCode + 26 : shiftedCode) % 26 + 97);
+                        }
+                    }
+                    result += char;
+                }
+                return result;
+            }
+
+            encryptBtn.addEventListener('click', () => {
+                const text = inputText.value;
+                const shift = parseInt(shiftKey.value);
+                if (text) {
+                    outputText.value = caesarCipher(text, shift);
+                }
+            });
+
+            decryptBtn.addEventListener('click', () => {
+                const text = inputText.value;
+                const shift = parseInt(shiftKey.value);
+                if (text) {
+                    // For decryption, we use a negative shift
+                    outputText.value = caesarCipher(text, -shift);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
